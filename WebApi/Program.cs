@@ -1,9 +1,11 @@
 using Application; // Yazdığımız extension metodun kütüphanesi
 using Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Persistence; // Yazdığımız extension metodun kütüphanesi
+using Persistence.Identity;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -75,4 +77,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<AppRole>>();
+    string[] roles = ["Admin", "User"];
+
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            await roleManager.CreateAsync(new AppRole { Name = role });
+        }
+    }
+}
 app.Run();

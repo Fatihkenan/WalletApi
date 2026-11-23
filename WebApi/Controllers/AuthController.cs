@@ -1,7 +1,9 @@
 ﻿using Application.Features.Auth.Login;
 using Application.Features.Auth.Register;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace WebApi.Controllers
 {
@@ -28,6 +30,33 @@ namespace WebApi.Controllers
         {
             var result = await _mediator.Send(request);
             return Ok(result);
+        }
+
+        [Authorize]
+        [HttpGet("test-auth")]
+        public IActionResult TestAuth()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var email = User.FindFirstValue(ClaimTypes.Email);
+            var roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
+
+            return Ok(new
+            {
+                Message = "JWT doğrulandı, kilitli uca başarıyla eriştin!",
+                UserId = userId,
+                Email = email,
+                Roles = roles
+            });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpGet("admin-only")]
+        public IActionResult AdminOnly()
+        {
+            return Ok(new
+            {
+                Message = "Hoş geldin Admin! Bu alana sadece Admin rolündekiler erişebilir."
+            });
         }
     }
 }

@@ -31,10 +31,12 @@ namespace Persistence.Services
             var result = await _userManager.CreateAsync(user, request.Password);
             if (result.Succeeded)
             {
-                return $"Kullanıcı {request.Username} başarıyla kaydedildi.";
+                await _userManager.AddToRoleAsync(user, "User");
+                return $"Kullanıcı {request.Username} başarıyla kaydedildi ve 'User' rolü atandı.";
             }
 
-            return $"Kullanıcı {request.Username} kaydedilirken bir hata oluştu.";
+            var errors = string.Join(" | ", result.Errors.Select(e => e.Description));
+            return $"Kayıt başarısız: {errors}";
         }
 
         // --- GİRİŞ YAP (LOGIN) METODU ---
