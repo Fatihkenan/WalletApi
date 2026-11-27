@@ -17,7 +17,7 @@ namespace Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -41,11 +41,14 @@ namespace Persistence.Migrations
                     b.Property<bool>("IsSuccesful")
                         .HasColumnType("bit");
 
-                    b.Property<Guid>("ReceiverWalletId")
+                    b.Property<Guid?>("ReceiverWalletId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("SenderWalletId")
+                    b.Property<Guid?>("SenderWalletId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -62,8 +65,9 @@ namespace Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<int>("Balance")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Balance")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -72,6 +76,9 @@ namespace Persistence.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("Wallets");
                 });
@@ -286,14 +293,12 @@ namespace Persistence.Migrations
                     b.HasOne("Domain.Entities.Wallet", "ReceiverWallet")
                         .WithMany("ReceivedTransactions")
                         .HasForeignKey("ReceiverWalletId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Domain.Entities.Wallet", "SenderWallet")
                         .WithMany("SentTransactions")
                         .HasForeignKey("SenderWalletId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("ReceiverWallet");
 

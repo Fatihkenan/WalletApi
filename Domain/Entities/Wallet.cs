@@ -4,10 +4,9 @@ namespace Domain.Entities
 {
     public class Wallet : BaseEntity
     {
-        public int Balance { get; set; }
+        public decimal Balance { get; set; }
         public Guid UserId { get; set; }
 
-        // Navigation property 
         public ICollection<Transaction> SentTransactions { get; set; }
         public ICollection<Transaction> ReceivedTransactions { get; set; }
 

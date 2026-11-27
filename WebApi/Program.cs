@@ -1,4 +1,5 @@
 using Application; // Yazdığımız extension metodun kütüphanesi
+using Application.Interfaces;
 using Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,7 @@ using Microsoft.OpenApi;
 using Persistence; // Yazdığımız extension metodun kütüphanesi
 using Persistence.Identity;
 using System.Text;
+using WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +16,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddPersistenceServices(builder.Configuration);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 // --- JWT AUTHENTICATION (KİMLİK DOĞRULAMA) AYARLARI ---
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");

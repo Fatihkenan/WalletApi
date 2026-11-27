@@ -7,17 +7,24 @@ namespace Persistence.Contexts
 {
     public class WalletDbContext : IdentityDbContext<AppUser, AppRole, Guid>
     {
-
         public WalletDbContext(DbContextOptions<WalletDbContext> options) : base(options)
         {
-
         }
-        DbSet<Wallet> Wallets { get; set; }
-        DbSet<Transaction> Transactions { get; set; }
+
+        public DbSet<Wallet> Wallets { get; set; }
+        public DbSet<Transaction> Transactions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Wallet>()
+                .Property(w => w.Balance)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<Wallet>()
+                .HasIndex(w => w.UserId)
+                .IsUnique();
 
             modelBuilder.Entity<Transaction>()
                 .HasOne(t => t.SenderWallet)
